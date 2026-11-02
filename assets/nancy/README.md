@@ -15,6 +15,10 @@
 - `nancy-teacher-cutout.png` — 643×2338，全身抠图。
 - `nancy-teacher-raw.png` — 1664×2496，原始人物档。
 
+## 统一待机
+
+- `nancy-teacher-idle-01.png` — 786×1178，RGBA 透明底，从鼓励动作视频末帧提取；作为统一待机图，与口型动作视频无缝衔接。
+
 ## 新课动作
 
 以下动作图均为 853x1280，RGBA 透明底，可直接作为课堂人物叠层使用。
@@ -26,6 +30,10 @@
 - `nancy-teacher-clean-two-cups.png` — 双手两杯可乐，用于“我要两杯可乐”的收口。
 - `nancy-teacher-clean-thumbs-up.png` — 胸口高度竖大拇指，用于短练习成功后的即时肯定。
 - `nancy-teacher-clean-clap.png` — 胸前轻鼓掌，用于完整句或阶段目标完成后的鼓励。
+
+## 动态动作
+
+- `nancy-teacher-encourage-01.webm` — 786×1178，5.04 秒，24fps，透明底；胸前轻鼓掌 3 下后接竖大拇指，再回到平静站姿。用于“对，就是 liǎng。”和“这次对了。”，每次播放一次，不循环；播完无缝切到 `nancy-teacher-idle-01.png`，视频无音轨。
 
 ## 课堂场景
 

@@ -479,12 +479,12 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
 <body class="classmate-edition">
 <div class="preview-stage" id="previewStage">
 <div class="stage-wrap" id="stageWrap">
-<main class="stage" id="stage" data-scene="classroom" data-pose="book" data-board-state="standby" data-classmate="idle" aria-label="第 5 课 · 我要两杯可乐 · 学伴版">
+<main class="stage" id="stage" data-scene="classroom" data-pose="book" data-board-state="standby" data-classmate="idle" data-deskmate="idle" aria-label="第 5 课 · 我要两杯可乐 · 学伴版">
 
   <div class="bg" aria-hidden="true"></div>
   <div class="board-wash" aria-hidden="true"></div>
   <div class="task-wash" aria-hidden="true"></div>
-  <img class="teacher-layer pose-book" src="../assets/nancy/nancy-teacher-talk-v1.png?v=20261030" loading="eager" decoding="async" alt="" aria-hidden="true">
+  <img class="teacher-layer pose-book" src="../assets/nancy/nancy-teacher-idle-01.png?v=20261102c" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-point" src="../assets/nancy/nancy-teacher-clean-point.png?v=20261022" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-look-classmate" src="../assets/nancy/nancy-teacher-clean-look-classmate.png?v=20261029" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-side" src="../assets/nancy/nancy-teacher-clean-point-v2.png?v=20261022" loading="eager" decoding="async" alt="" aria-hidden="true">
@@ -494,16 +494,20 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
   <img class="teacher-layer pose-two-cups" src="../assets/nancy/nancy-teacher-clean-two-cups.png?v=20261023" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-thumbs-up" src="../assets/nancy/nancy-teacher-clean-thumbs-up.png?v=20261023" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-clap" src="../assets/nancy/nancy-teacher-clean-clap.png?v=20261023" loading="eager" decoding="async" alt="" aria-hidden="true">
-  <video class="teacher-layer teacher-talk-video" id="teacherTalkVideo" src="../assets/nancy/nancy-teacher-talk-test.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <video class="teacher-layer teacher-talk-video" id="teacherTalkVideo" src="../assets/nancy/nancy-teacher-talk-test.webm" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video class="teacher-layer teacher-encourage-video" id="teacherEncourageVideo" src="../assets/nancy/nancy-teacher-encourage-01.webm?v=20261102" poster="../assets/nancy/nancy-teacher-idle-01.png?v=20261102c" muted playsinline preload="auto" aria-hidden="true"></video>
 
   <div class="classmate-layer" aria-hidden="true">
     <img class="classmate-pose classmate-pose-idle" data-classmate-pose="idle" src="../assets/classmate/classmate-idle-v2.png?v=20261030" loading="eager" decoding="async" alt="">
     <img class="classmate-pose classmate-pose-look-user" data-classmate-pose="look-user" src="../assets/classmate/classmate-look-user-v2.png?v=20261030" loading="eager" decoding="async" alt="">
     <img class="classmate-pose classmate-pose-awkward-scratch" data-classmate-pose="awkward-scratch" src="../assets/classmate/classmate-awkward-scratch-v2.png?v=20261030" loading="eager" decoding="async" alt="">
     <img class="classmate-pose classmate-pose-eager-answer" data-classmate-pose="eager-answer" src="../assets/classmate/classmate-eager-answer-v2.png?v=20261030" loading="eager" decoding="async" alt="">
+    <video class="classmate-eager-video" id="classmateEagerVideo" src="../assets/classmate/classmate-eager-rise-01.webm?v=20261102b" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video class="classmate-eager-sit-video" id="classmateEagerSitVideo" src="../assets/classmate/classmate-eager-sit-01.webm?v=20261102" muted playsinline preload="auto" aria-hidden="true"></video>
   </div>
   <div class="deskmate-mock-layer" aria-hidden="true">
-    <img class="deskmate-mock-placeholder" src="../assets/classmate/classmate-deskmate-idle-v2.png?v=20261030" loading="eager" decoding="async" alt="">
+    <img class="deskmate-mock-placeholder deskmate-mock-idle" data-deskmate-pose="idle" src="../assets/classmate/classmate-deskmate-idle-v2.png?v=20261030" loading="eager" decoding="async" alt="">
+    <img class="deskmate-mock-placeholder deskmate-mock-question" data-deskmate-pose="question" src="../assets/classmate/classmate-deskmate-question-01.png?v=20261102" loading="eager" decoding="async" alt="">
   </div>
   <img class="classmate-foreground" src="../assets/classmate/user-desk-foreground.png?v=20261029" loading="eager" decoding="async" alt="" aria-hidden="true" draggable="false">
 
@@ -859,7 +863,6 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
   var stageWrap = document.getElementById('stageWrap');
   var previewStage = document.getElementById('previewStage');
   var subtitle = document.getElementById('subtitle');
-  var teacherTalkVideo = document.getElementById('teacherTalkVideo');
   var htmlRoot = document.documentElement;
   var body = document.body;
   var layers = {
@@ -1499,6 +1502,18 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
   opacity:1!important;visibility:visible}
 .stage.teacher-speaking[data-pose="book"] .teacher-layer.pose-book{opacity:0!important}
 
+.teacher-encourage-video{right:6px;height:342px;display:block;opacity:0!important;visibility:hidden;z-index:5;
+  pointer-events:none;transition:opacity .12s ease!important}
+.stage.teacher-encouraging .teacher-encourage-video{
+  opacity:1!important;visibility:visible}
+.stage.teacher-encouraging .teacher-layer.pose-thumbs-up,
+.stage.teacher-encouraging .teacher-layer.pose-clap{opacity:0!important}
+.stage.teacher-idle-return .teacher-encourage-video{
+  opacity:0!important;visibility:hidden}
+.stage.teacher-idle-return .teacher-layer.pose-book{opacity:1!important;z-index:4}
+.stage.teacher-idle-return .teacher-layer.pose-thumbs-up,
+.stage.teacher-idle-return .teacher-layer.pose-clap{opacity:0!important}
+
 /* 场景入口只压暗现有板书，不补造餐厅画面 */
 .stage.classroom-demo .d1-board{transition:opacity .35s ease}
 .stage.classroom-demo.demo-board-exit .d1-board{opacity:.28}
@@ -1702,16 +1717,29 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   opacity:.005;transition:none!important;pointer-events:none;user-select:none;
   filter:brightness(.94) saturate(.92) contrast(1.03) drop-shadow(8px -4px 16px rgba(16,12,5,.14))}
 .classmate-pose-eager-answer{bottom:-15.208333cqw}
+.classmate-eager-video,
+.classmate-eager-sit-video{position:absolute;left:3.9%;bottom:-4.4cqw;width:25.5%;height:auto;
+  opacity:0;visibility:hidden;pointer-events:none;user-select:none;z-index:2;transition:none!important;
+  filter:brightness(.94) saturate(.92) contrast(1.03) drop-shadow(8px -4px 16px rgba(16,12,5,.14))}
 .stage[data-classmate="idle"] .classmate-pose-idle,
 .stage[data-classmate="look-user"] .classmate-pose-look-user,
 .stage[data-classmate="awkward-scratch"] .classmate-pose-awkward-scratch,
 .stage[data-classmate="eager-answer"] .classmate-pose-eager-answer{opacity:1}
+.stage.classmate-video-playing[data-classmate="eager-answer"] .classmate-eager-video,
+.stage.classmate-video-sitting[data-classmate="eager-answer"] .classmate-eager-sit-video{opacity:1;visibility:visible}
+.stage.classmate-video-playing[data-classmate="eager-answer"] .classmate-pose-eager-answer,
+.stage.classmate-video-sitting[data-classmate="eager-answer"] .classmate-pose-eager-answer,
+.stage.classmate-sat[data-classmate="eager-answer"] .classmate-pose-eager-answer{opacity:0}
+.stage.classmate-video-sitting[data-classmate="eager-answer"] .classmate-eager-video{opacity:0;visibility:hidden}
+.stage.classmate-sat[data-classmate="eager-answer"] .classmate-pose-idle{opacity:1}
 
 .deskmate-mock-layer{position:absolute;inset:0;z-index:3;pointer-events:none;user-select:none;
   opacity:0;visibility:hidden}
 .deskmate-mock-placeholder{position:absolute;left:4.5%;bottom:-15.8cqw;width:40%;height:auto;
-  pointer-events:none;user-select:none;
+  opacity:.005;transition:none!important;pointer-events:none;user-select:none;
   filter:brightness(.86) saturate(.82) contrast(1.02) drop-shadow(8px -4px 14px rgba(16,12,5,.12))}
+.stage[data-deskmate="idle"] .deskmate-mock-idle,
+.stage[data-deskmate="question"] .deskmate-mock-question{opacity:1}
 .stage[data-deskmate-mock="true"] .deskmate-mock-layer{opacity:1;visibility:visible}
 
 .classmate-foreground{position:absolute;right:0;bottom:-7.291667cqw;z-index:6;width:75.763889%;height:auto;
@@ -1736,8 +1764,22 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   if (!stage) return;
 
   var subtitle = document.getElementById('subtitle');
+  var teacherTalkVideo = document.getElementById('teacherTalkVideo');
+  var teacherEncourageVideo = document.getElementById('teacherEncourageVideo');
+  var teacherTalkTimer = 0;
+  var teacherTalkToken = 0;
+  if (teacherTalkVideo) {
+    teacherTalkVideo.addEventListener('ended', stopTeacherTalkVideo);
+  }
+  if (teacherEncourageVideo) {
+    teacherEncourageVideo.addEventListener('error', stopTeacherEncourageVideo);
+    teacherEncourageVideo.addEventListener('ended', finishTeacherEncourageVideo);
+  }
   var teacherImages = Array.prototype.slice.call(stage.querySelectorAll('img.teacher-layer'));
   var classmateImages = Array.prototype.slice.call(stage.querySelectorAll('.classmate-pose'));
+  var classmateEagerVideo = document.getElementById('classmateEagerVideo');
+  var classmateEagerSitVideo = document.getElementById('classmateEagerSitVideo');
+  var deskmateImages = Array.prototype.slice.call(stage.querySelectorAll('.deskmate-mock-placeholder'));
   var classmateButtons = Array.prototype.slice.call(document.querySelectorAll('.dev [data-classmate-state]'));
   var restaurantImages = Array.prototype.slice.call(stage.querySelectorAll('.restaurant-shot'));
   var restaurantScene = document.getElementById('restaurantScene');
@@ -1782,11 +1824,11 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     { pose:'point', board:'review', mate:'awkward-scratch', text:'你：两杯。' },
     { pose:'point', board:'review', mate:'idle', text:'对。数字 2 在量词前，要说“两”。' },
     { pose:'side', board:'new', mate:'idle', text:'今天只做一件事：进餐厅点单。' },
-    { pose:'mouth', board:'pinyin', mate:'idle', text:'不过先把这个音修好。跟我念，liǎng。' },
-    { pose:'mouth', board:'pinyin', mate:'idle', text:'你：liǎng。' },
-    { pose:'mouth', board:'pinyin', mate:'idle', text:'第三声，听清楚。' },
-    { pose:'mouth', board:'pinyin', mate:'idle', text:'不是二声，是第三声。再听，liǎng。' },
-    { pose:'mouth', board:'pinyin', mate:'idle', text:'你：liǎng。' },
+    { pose:'book', board:'pinyin', mate:'idle', text:'不过先把这个音修好。跟我念，liǎng。' },
+    { pose:'book', board:'pinyin', mate:'idle', text:'你：liáng。' },
+    { pose:'book', board:'pinyin', mate:'idle', text:'第三声，听清楚。' },
+    { pose:'book', board:'pinyin', mate:'idle', text:'不是二声，是第三声。再听，liǎng。' },
+    { pose:'book', board:'pinyin', mate:'idle', text:'你：liǎng。' },
     { pose:'thumbs-up', board:'pinyin', mate:'idle', text:'对，就是 liǎng。' },
     { pose:'coffee', board:'coffee', mate:'idle', hold:true, text:'看，这是什么？' },
     { pose:'coffee', board:'coffee', mate:'eager-answer', text:'小安：咖啡，kā fèi！' },
@@ -1808,6 +1850,8 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     { pose:'point', board:'measure', mate:'look-user', text:'你：一个包子。' },
     { pose:'point', board:'measure', mate:'idle', text:'对。数字 2 放在量词前。不是“二杯”，是——' },
     { pose:'point', board:'measure', mate:'idle', text:'你：两杯。' },
+    { pose:'look-classmate', board:'measure', mate:'idle', deskmate:'question', text:'女同桌：老师，那可乐呢？也用“杯”吗？' },
+    { pose:'look-classmate', board:'measure', mate:'idle', deskmate:'idle', text:'对，可乐也用“杯”。一杯可乐，两杯可乐。' },
     { pose:'two-cups', board:'payoff', boardReveal:'prompt', mate:'look-user', hold:true, text:'完整说。我要——' },
     { pose:'two-cups', board:'payoff', boardReveal:'prompt', mate:'look-user', text:'你：我要两杯可乐。' },
     { pose:'two-cups', board:'payoff', boardReveal:'answer', mate:'look-user', hold:true, text:'再说一次，让服务员听清。' },
@@ -1900,6 +1944,7 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     '对。数字 2 在量词前，要说“两”。': { text:'Right. Before a measure word, the number 2 is 两.' },
     '今天只做一件事：进餐厅点单。': { text:'Today we’ll do one thing: order at a restaurant.' },
     '不过先把这个音修好。跟我念，liǎng。': { text:'But first, let’s fix this sound. Repeat after me: liǎng.' },
+    '你：liáng。': { text:'You: liáng.' },
     '你：liǎng。': { text:'You: liǎng.' },
     '第三声，听清楚。': { text:'Third tone — listen carefully.' },
     '不是二声，是第三声。再听，liǎng。': { text:'Not second tone — third tone. Listen again: liǎng.' },
@@ -1924,6 +1969,8 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     '你：一个包子。': { text:'You: 一个包子。', gloss:'One steamed bun.' },
     '对。数字 2 放在量词前。不是“二杯”，是——': { text:'Right. Use 两 before the measure word — not 二杯.' },
     '你：两杯。': { text:'You: 两杯。', gloss:'Two cups.' },
+    '女同桌：老师，那可乐呢？也用“杯”吗？': { text:'Deskmate: Teacher, what about cola? Do we use “杯” for it too?' },
+    '对，可乐也用“杯”。一杯可乐，两杯可乐。': { text:'Right. Cola uses “杯” too: 一杯可乐, 两杯可乐.' },
     '完整说。我要——': { text:'Say the whole thing: 我要—' },
     '你：我要两杯可乐。': { text:'You: 我要两杯可乐。', gloss:'I’d like two colas.' },
     '再说一次，让服务员听清。': { text:'Say it again so the server can hear you clearly.' },
@@ -1978,6 +2025,190 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     'Nancy：嗯，下次记得点两份。': { text:'Nancy: 嗯，下次记得点两份。', gloss:'Mm. Next time, remember to order two.' }
   };
 
+  var LESSON05_VOICE_BY_TEXT = {
+    "我在听。你来了，就先看看这儿。": "voice-tests/lesson05/classroom/001_nancy_listen.mp3",
+    "下午好。先别急着开新课，先看黑板。": "voice-tests/lesson05/classroom/002_nancy_afternoon_board.mp3",
+    "昨天那五个词，还记得吗？": "voice-tests/lesson05/classroom/003_nancy_review_five_words.mp3",
+    "小安：我知道！": "voice-tests/lesson05/classroom/004_xiaoan_i_know.mp3",
+    "小安，你先来。": "voice-tests/lesson05/classroom/005_nancy_call_xiaoan.mp3",
+    "小安：热、累、冷、渴、饿。": "voice-tests/lesson05/classroom/006_xiaoan_review_words.mp3",
+    "对。你也来一遍。": "voice-tests/lesson05/classroom/007_nancy_you_try.mp3",
+    "你：热、累、冷、渴、饿。": "voice-tests/lesson05/classroom/008_user_review_words.mp3",
+    "全在。": "voice-tests/lesson05/classroom/009_nancy_all_back.mp3",
+    "很渴，怎么说？": "voice-tests/lesson05/classroom/010_nancy_thirsty_how.mp3",
+    "你：我渴了。": "voice-tests/lesson05/classroom/011_user_thirsty.mp3",
+    "很饿呢？": "voice-tests/lesson05/classroom/012_nancy_hungry_how.mp3",
+    "你：我饿了。": "voice-tests/lesson05/classroom/013_user_hungry.mp3",
+    "好，昨天的都回来了。": "voice-tests/lesson05/classroom/014_nancy_yesterdays_words_back.mp3",
+    "昨天有人把“两杯”说成“二杯”。": "voice-tests/lesson05/classroom/015_nancy_two_cups_mistake_explain.mp3",
+    "小安：……二杯。": "voice-tests/lesson05/classroom/016_xiaoan_hesitant_two_cups.mp3",
+    "你教他。应该怎么说？": "voice-tests/lesson05/classroom/017_nancy_teach_him.mp3",
+    "你：两杯。": "voice-tests/lesson05/classroom/018_user_two_cups.mp3",
+    "对。数字 2 在量词前，要说“两”。": "voice-tests/lesson05/classroom/019_nancy_two_before_measure.mp3",
+    "今天只做一件事：进餐厅点单。": "voice-tests/lesson05/classroom/020_nancy_one_thing_restaurant.mp3",
+    "不过先把这个音修好。跟我念，liǎng。": "voice-tests/lesson05/classroom/021_nancy_practice_liang.mp3",
+    "你：liáng。": "voice-tests/lesson05/classroom/022_user_liang_wrong.mp3",
+    "第三声，听清楚。": "voice-tests/lesson05/classroom/023_nancy_third_tone_listen.mp3",
+    "不是二声，是第三声。再听，liǎng。": "voice-tests/lesson05/classroom/024_nancy_second_vs_third_tone.mp3",
+    "你：liǎng。": "voice-tests/lesson05/classroom/025_user_liang_correct.mp3",
+    "对，就是 liǎng。": "voice-tests/lesson05/classroom/026_nancy_yes_liang.mp3",
+    "看，这是什么？": "voice-tests/lesson05/classroom/027_nancy_whats_this.mp3",
+    "小安：咖啡，kā fèi！": "voice-tests/lesson05/classroom/028_xiaoan_coffee_wrong.mp3",
+    "不是 fèi，是 fēi。kā fēi。": "voice-tests/lesson05/classroom/029_nancy_coffee_correction.mp3",
+    "你：咖啡。": "voice-tests/lesson05/classroom/030_user_coffee.mp3",
+    "kāfēi。你喝什么？": "voice-tests/lesson05/classroom/031_nancy_coffee_what_drink.mp3",
+    "你：我喝咖啡。": "voice-tests/lesson05/classroom/032_user_drink_coffee.mp3",
+    "好。那这个呢？": "voice-tests/lesson05/classroom/033_nancy_what_about_this.mp3",
+    "小安，先等一下。": "voice-tests/lesson05/classroom/034_nancy_xiaoan_wait.mp3",
+    "你来。": "voice-tests/lesson05/classroom/035_nancy_your_turn.mp3",
+    "你：包子。": "voice-tests/lesson05/classroom/036_user_baozi.mp3",
+    "bāozi。你吃什么？": "voice-tests/lesson05/classroom/037_nancy_baozi_what_eat.mp3",
+    "你：我吃包子。": "voice-tests/lesson05/classroom/038_user_eat_baozi.mp3",
+    "对。": "voice-tests/lesson05/classroom/039_nancy_right.mp3",
+    "杯子用“杯”，别的东西用“个”。": "voice-tests/lesson05/classroom/040_nancy_cup_ge_measure.mp3",
+    "咖啡用什么？": "voice-tests/lesson05/classroom/041_nancy_coffee_measure_question.mp3",
+    "你：一杯咖啡。": "voice-tests/lesson05/classroom/042_user_one_cup_coffee.mp3",
+    "包子呢？": "voice-tests/lesson05/classroom/043_nancy_baozi_measure_question.mp3",
+    "你：一个包子。": "voice-tests/lesson05/classroom/044_user_one_baozi.mp3",
+    "对。数字 2 放在量词前。不是“二杯”，是——": "voice-tests/lesson05/classroom/045_nancy_two_goes_before_measure.mp3",
+    "女同桌：老师，那可乐呢？也用“杯”吗？": "voice-tests/lesson05/classroom/047_deskmate_cola_question.mp3",
+    "对，可乐也用“杯”。一杯可乐，两杯可乐。": "voice-tests/lesson05/classroom/048_nancy_cola_also_cup.mp3",
+    "完整说。我要——": "voice-tests/lesson05/classroom/049_nancy_say_complete_prompt.mp3",
+    "你：我要两杯可乐。": "voice-tests/lesson05/classroom/050_user_order_two_colas.mp3",
+    "再说一次，让服务员听清。": "voice-tests/lesson05/classroom/051_nancy_say_again_for_server.mp3",
+    "这次对了。": "voice-tests/lesson05/classroom/053_nancy_this_time_right.mp3",
+    "走，我们进餐厅，真的点一次。": "voice-tests/lesson05/classroom/054_nancy_go_to_restaurant.mp3",
+    "你：好。": "voice-tests/lesson05/classroom/055_user_okay.mp3",
+    "小安：走！": "voice-tests/lesson05/classroom/056_xiaoan_lets_go.mp3",
+    "Nancy：到了。先听她怎么问。": "voice-tests/lesson05/restaurant/057_nancy_we_are_here.mp3",
+    "服务员：您要什么？": "voice-tests/lesson05/restaurant/058_server_what_would_you_like_1.mp3",
+    "同学：我要一杯咖啡。": "voice-tests/lesson05/restaurant/059_classmate_one_coffee.mp3",
+    "Nancy：我要一个面包。": "voice-tests/lesson05/restaurant/061_nancy_one_bread.mp3",
+    "Nancy：到你了。先说要喝什么。": "voice-tests/lesson05/restaurant/062_nancy_your_turn_drink.mp3",
+    "服务员：好的。": "voice-tests/lesson05/restaurant/063_server_order_okay.mp3",
+    "Nancy：两杯可乐，一杯给我。刚才这句是你自己说出来的。": "voice-tests/lesson05/restaurant/064_nancy_two_colas_one_for_me.mp3",
+    "Nancy：数字 2 放在‘杯’前，要说‘两’。两杯。": "voice-tests/lesson05/restaurant/065_nancy_measure_correction.mp3",
+    "Nancy：再说一次。我要——": "voice-tests/lesson05/restaurant/066_nancy_try_again_prompt.mp3",
+    "先说数量，再说饮料。": "voice-tests/lesson05/restaurant/067_nancy_quantity_first.mp3",
+    "跟我说：两杯可乐。": "voice-tests/lesson05/restaurant/068_nancy_repeat_two_colas.mp3",
+    "Nancy：这边。": "voice-tests/lesson05/theater/069_nancy_this_way.mp3",
+    "你：来了。": "voice-tests/lesson05/theater/070_user_im_here.mp3",
+    "Nancy：前面那家，蒸汽最大。": "voice-tests/lesson05/theater/071_nancy_steam_stall.mp3",
+    "你：看到了。": "voice-tests/lesson05/theater/072_user_seen_it.mp3",
+    "摊主：您要什么？": "voice-tests/lesson05/theater/073_stallowner_what_would_you_like.mp3",
+    "Nancy：有包子、汉堡，还有奶茶。你要哪个？": "voice-tests/lesson05/theater/074_nancy_options.mp3",
+    "摊主：要哪个？": "voice-tests/lesson05/theater/075_stallowner_which_one.mp3",
+    "Nancy：包子、汉堡、奶茶。你慢慢选。": "voice-tests/lesson05/theater/076_nancy_take_your_time.mp3",
+    "摊主：几个？": "voice-tests/lesson05/theater/077_stallowner_baozi_how_many.mp3",
+    "摊主：几杯？": "voice-tests/lesson05/theater/079_stallowner_milk_tea_how_many_cups.mp3",
+    "Nancy：先说几个。": "voice-tests/lesson05/theater/080_nancy_baozi_count_first.mp3",
+    "Nancy：先说几杯。": "voice-tests/lesson05/theater/082_nancy_milk_tea_cups_first.mp3",
+    "摊主：一个包子，好。来，拿着。": "voice-tests/lesson05/theater/083_stallowner_one_baozi_here.mp3",
+    "摊主：一个汉堡，好。来，拿着。": "voice-tests/lesson05/theater/084_stallowner_one_hamburger_here.mp3",
+    "摊主：一杯奶茶，好。来，拿着。": "voice-tests/lesson05/theater/085_stallowner_one_milk_tea_here.mp3",
+    "你：谢谢。": "voice-tests/lesson05/theater/086_user_baozi_thanks.mp3",
+    "Nancy：边走边吃，前边还有一家。": "voice-tests/lesson05/theater/089_nancy_baozi_walk_and_eat.mp3",
+    "Nancy：你选的，我先替你尝了。": "voice-tests/lesson05/theater/092_nancy_taste_first.mp3",
+    "Nancy：停一下。今天你自己完成了什么？": "voice-tests/lesson05/wrap/093_nancy_what_did_you_complete.mp3",
+    "你：自己点单。": "voice-tests/lesson05/wrap/094_user_ordered_alone.mp3",
+    "Nancy：对。昨天哪里错了？": "voice-tests/lesson05/wrap/095_nancy_what_was_wrong.mp3",
+    "你：二杯。": "voice-tests/lesson05/wrap/096_user_two_cups.mp3",
+    "Nancy：现在该怎么说？": "voice-tests/lesson05/wrap/097_nancy_how_to_say_now.mp3",
+    "Nancy：完整说一次。": "voice-tests/lesson05/wrap/099_nancy_say_complete_sentence.mp3",
+    "Nancy：这杯，我记住了。下次还考你“杯”和“个”。": "voice-tests/lesson05/wrap/101_nancy_remember_cup_ge.mp3",
+    "Nancy：作业是找个朋友一起点饮料，说一次——": "voice-tests/lesson05/wrap/102_nancy_homework_prompt.mp3",
+    "你：我要两杯___。": "voice-tests/lesson05/wrap/103_user_two_cups_blank.mp3",
+    "Nancy：对。再把整句说完整。": "voice-tests/lesson05/wrap/104_nancy_full_sentence_again.mp3",
+    "Nancy：课上完了。小票还在，要不要一起去生活剧场？": "voice-tests/lesson05/wrap/106_nancy_post_class_invite.mp3",
+  };
+
+  var LESSON05_VOICE_BRANCH_OVERRIDES = {
+    "classroom:46": "voice-tests/lesson05/classroom/046_user_two_cups.mp3",
+    "classroom:52": "voice-tests/lesson05/classroom/052_user_order_two_colas_again.mp3",
+    "restaurant:4": "voice-tests/lesson05/restaurant/060_server_what_would_you_like_2.mp3",
+    "theater:10": "voice-tests/lesson05/theater/078_stallowner_hamburger_how_many.mp3",
+    "theater:13": "voice-tests/lesson05/theater/081_nancy_hamburger_count_first.mp3",
+    "theater:19": "voice-tests/lesson05/theater/087_user_hamburger_thanks.mp3",
+    "theater:20": "voice-tests/lesson05/theater/088_user_milk_tea_thanks.mp3",
+    "theater:22": "voice-tests/lesson05/theater/090_nancy_hamburger_walk_and_eat.mp3",
+    "theater:23": "voice-tests/lesson05/theater/091_nancy_milk_tea_walk_and_eat.mp3",
+    "wrap:6": "voice-tests/lesson05/wrap/098_user_two_cups_correct.mp3",
+    "wrap:8": "voice-tests/lesson05/wrap/100_user_two_colas.mp3",
+    "wrap:13": "voice-tests/lesson05/wrap/105_user_two_colas_again.mp3",
+  };
+
+
+  var lesson05VoicePlayer = new Audio();
+  lesson05VoicePlayer.preload = 'auto';
+  var lesson05VoiceToken = 0;
+  lesson05VoicePlayer.addEventListener('playing', function () {
+    stage.dataset.voiceState = 'playing';
+  });
+  lesson05VoicePlayer.addEventListener('ended', function () {
+    stage.dataset.voiceState = 'ended';
+  });
+  lesson05VoicePlayer.addEventListener('error', function () {
+    stage.dataset.voiceState = 'error';
+  });
+
+  function lesson05VoiceContextKey(text) {
+    var source = String(text || '');
+    if (wrapStep >= 0 && (source === '你：两杯。' || source === '你：我要两杯可乐。')) {
+      return 'wrap:' + (wrapStep + 1);
+    }
+    if (stage.dataset.scene === 'classroom') {
+      if (source === '你：两杯。' || source === '你：我要两杯可乐。') {
+        return beat >= 0 ? 'classroom:' + (beat + 1) : '';
+      }
+      return '';
+    }
+    if (stage.dataset.scene === 'restaurant') {
+      if (source === '服务员：您要什么？' && restaurantLine === 3) return 'restaurant:4';
+      return '';
+    }
+    if (stage.dataset.scene === 'theater') {
+      if (source === '摊主：几个？' && theaterChoice === 'hamburger') return 'theater:10';
+      if (source === 'Nancy：先说几个。' && theaterChoice === 'hamburger') return 'theater:13';
+      if (source === '你：谢谢。') {
+        if (theaterChoice === 'hamburger') return 'theater:19';
+        if (theaterChoice === 'milk-tea') return 'theater:20';
+      }
+      if (source === 'Nancy：边走边吃，前边还有一家。') {
+        if (theaterChoice === 'hamburger') return 'theater:22';
+        if (theaterChoice === 'milk-tea') return 'theater:23';
+      }
+    }
+    return '';
+  }
+
+  function lesson05VoiceSource(text) {
+    var source = String(text || '');
+    var contextKey = lesson05VoiceContextKey(source);
+    return (contextKey && LESSON05_VOICE_BRANCH_OVERRIDES[contextKey]) || LESSON05_VOICE_BY_TEXT[source] || '';
+  }
+
+  function playSubtitleVoice(text) {
+    var source = lesson05VoiceSource(text);
+    var token = ++lesson05VoiceToken;
+    lesson05VoicePlayer.pause();
+    try { lesson05VoicePlayer.currentTime = 0; } catch (error) {}
+    if (!source) {
+      stage.dataset.voiceSource = '';
+      stage.dataset.voiceState = 'missing';
+      return;
+    }
+    stage.dataset.voiceSource = source;
+    stage.dataset.voiceState = 'loading';
+    lesson05VoicePlayer.src = source;
+    try { lesson05VoicePlayer.load(); } catch (error) {}
+    var playPromise = lesson05VoicePlayer.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () {
+        if (token === lesson05VoiceToken) stage.dataset.voiceState = 'blocked';
+      });
+    }
+  }
+
   var lastBeat = DEMO_BEATS.length - 1;
   var beat = -1;
   var posesReady = false;
@@ -2017,12 +2248,61 @@ body.classmate-edition .stage .board-wash{opacity:.22}
 
   function setClassmateState(nextState) {
     if (!nextState) return;
+    var previousState = stage.dataset.classmate;
     stage.dataset.classmate = nextState;
     classmateButtons.forEach(function (button) {
       var selected = button.getAttribute('data-classmate-state') === nextState;
       button.classList.toggle('on', selected);
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
+    syncClassmateVideo(nextState, previousState);
+  }
+
+  function syncClassmateVideo(nextState, previousState) {
+    if (!classmateEagerVideo) return;
+    if (nextState === 'eager-answer') {
+      if (previousState !== 'eager-answer') {
+        stage.classList.remove('classmate-video-sitting', 'classmate-sat');
+        if (classmateEagerSitVideo) {
+          classmateEagerSitVideo.pause();
+          try { classmateEagerSitVideo.currentTime = 0; } catch (error) {}
+        }
+        try { classmateEagerVideo.currentTime = 0; } catch (error) {}
+        stage.classList.add('classmate-video-playing');
+        classmateEagerVideo.play().catch(function () {
+          stage.classList.remove('classmate-video-playing');
+        });
+      }
+    } else {
+      stage.classList.remove('classmate-video-playing', 'classmate-video-sitting', 'classmate-sat');
+      classmateEagerVideo.pause();
+      try { classmateEagerVideo.currentTime = 0; } catch (error) {}
+      if (classmateEagerSitVideo) {
+        classmateEagerSitVideo.pause();
+        try { classmateEagerSitVideo.currentTime = 0; } catch (error) {}
+      }
+    }
+  }
+
+  function showClassmateSat() {
+    if (!classmateEagerSitVideo) return;
+    classmateEagerSitVideo.pause();
+    try { classmateEagerSitVideo.currentTime = 0; } catch (error) {}
+    stage.classList.remove('classmate-video-playing', 'classmate-video-sitting');
+    stage.classList.add('classmate-sat');
+  }
+
+  function playClassmateSitVideo() {
+    if (!classmateEagerSitVideo || stage.dataset.classmate !== 'eager-answer') return;
+    if (classmateEagerVideo) classmateEagerVideo.pause();
+    stage.classList.remove('classmate-video-playing', 'classmate-sat');
+    stage.classList.add('classmate-video-sitting');
+    try { classmateEagerSitVideo.currentTime = 0; } catch (error) {}
+    classmateEagerSitVideo.play().catch(showClassmateSat);
+  }
+
+  function setDeskmateState(nextState) {
+    stage.dataset.deskmate = nextState === 'question' ? 'question' : 'idle';
   }
 
   function setBoardState(name, options) {
@@ -2151,7 +2431,7 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     lastSubtitleSource = String(text || '');
     var localized = localizedSubtitle(lastSubtitleSource);
     var content = localized.text;
-    var match = content.match(/^(Classmate|Server|Stall owner|Xiao An|You|Nancy|小安|服务员|摊主|同学|你)(：|:)\s*/);
+    var match = content.match(/^(Classmate|Deskmate|Server|Stall owner|Xiao An|You|Nancy|小安|女同桌|服务员|摊主|同学|你)(：|:)\s*/);
     subtitle.textContent = '';
     subtitle.classList.toggle('has-gloss', !!localized.gloss);
     if (!match) {
@@ -2173,6 +2453,7 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   }
 
   function fadeSubtitle(text) {
+    playSubtitleVoice(text);
     setSubtitleContent(text);
     if (!subtitle.animate || typeof subtitle.getAnimations !== 'function') return;
     subtitle.getAnimations().forEach(function (animation) { animation.cancel(); });
@@ -2186,9 +2467,11 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     var inRestaurant = stage.dataset.scene === 'restaurant';
     var inTheater = stage.dataset.scene === 'theater';
     var waiting = inRestaurant && restaurantState === '03';
+    var restaurantError = inRestaurant && stage.classList.contains('restaurant-error');
     var theaterChoosing = inTheater && theaterStage === 'options';
     var theaterQuantity = inTheater && theaterStage === 'quantity';
     var theaterLocked = theaterChoosing || theaterQuantity;
+    var theaterEnded = inTheater && theaterStage === 'caught';
     var theaterChoiceData = theaterChoice ? THEATER_ITEMS[theaterChoice] : null;
     var wrapEnded = wrapStep === WRAP_LINES.length - 1;
     [restaurantCorrectButton, restaurantWrongButton, restaurantSilentButton].forEach(function (button) {
@@ -2204,8 +2487,8 @@ body.classmate-edition .stage .board-wash{opacity:.22}
       theaterQuantityButton.textContent = theaterChoiceData && theaterChoiceData.countReply ? theaterChoiceData.countReply : '\u8bf4\uff1a\u4e00\u4e2a';
     }
     if (theaterSilentButton) theaterSilentButton.disabled = !posesReady || !theaterLocked;
-    if (posesReady) nextButton.disabled = waiting || restaurantLeaving || theaterLocked;
-    stage.dataset.beatHold = waiting || restaurantLeaving || wrapEnded || theaterLocked ? 'true' : 'false';
+    if (posesReady) nextButton.disabled = (waiting && !restaurantError) || restaurantLeaving || theaterLocked || theaterEnded;
+    stage.dataset.beatHold = waiting || restaurantLeaving || wrapEnded || theaterLocked || theaterEnded ? 'true' : 'false';
   }
 
   function setRestaurantState(nextState) {
@@ -2332,11 +2615,6 @@ body.classmate-edition .stage .board-wash{opacity:.22}
       setTheaterStage('caught', 'Nancy：你选的，我先替你尝了。');
       return;
     }
-    if (theaterStage === 'caught') {
-      setTheaterStage('smug', 'Nancy：嗯，下次记得点两份。');
-      return;
-    }
-    if (theaterStage === 'smug') resetBeat();
   }
 
   function readLessonMemory() {
@@ -2537,8 +2815,10 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   }
 
   function renderBeat(nextBeat, animateSubtitle) {
+    var previousBeat = beat;
     beat = Math.max(0, Math.min(lastBeat, nextBeat));
     var step = DEMO_BEATS[beat];
+    var previousStep = previousBeat >= 0 ? DEMO_BEATS[previousBeat] : null;
     stage.dataset.demoBeat = String(beat);
     stage.dataset.beatHold = step.hold ? 'true' : 'false';
     setLessonActive(beat >= 2);
@@ -2546,28 +2826,75 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     setBoardState(step.board, { ring: step.boardRing, reveal: step.boardReveal, dim: step.boardDim });
     setPose(step.pose);
     setClassmateState(step.mate);
+    if (step.mate === 'eager-answer' && previousStep && previousStep.mate === 'eager-answer') {
+      playClassmateSitVideo();
+    }
+    setDeskmateState(step.deskmate || 'idle');
     if (animateSubtitle) {
       fadeSubtitle(step.text);
     } else {
       setSubtitleContent(step.text);
     }
     syncTeacherTalkVideo(step);
+    syncTeacherEncourageVideo(step);
   }
 
   function syncTeacherTalkVideo(step) {
     if (!teacherTalkVideo) return;
+    window.clearTimeout(teacherTalkTimer);
+    var token = ++teacherTalkToken;
     var text = step && step.text ? String(step.text) : '';
-    var otherSpeaker = /^(Classmate|Server|Stall owner|Xiao An|You|Nancy|小安|服务员|摊主|同学|你)(：|:)\s*/.test(text);
+    var otherSpeaker = /^(Classmate|Deskmate|Server|Stall owner|Xiao An|You|Nancy|小安|女同桌|服务员|摊主|同学|你)(：|:)\s*/.test(text);
     var speaking = !!step && step.pose === 'book' && !otherSpeaker;
-    stage.classList.toggle('teacher-speaking', speaking);
     if (speaking) {
-      if (teacherTalkVideo.paused || teacherTalkVideo.ended) {
-        teacherTalkVideo.currentTime = 0;
-        teacherTalkVideo.play().catch(function () {});
-      }
+      stage.classList.add('teacher-speaking');
+      teacherTalkVideo.currentTime = 0;
+      teacherTalkVideo.play().catch(function () {});
+      teacherTalkTimer = window.setTimeout(function () {
+        if (token !== teacherTalkToken) return;
+        stopTeacherTalkVideo();
+      }, 5000);
     } else {
-      teacherTalkVideo.pause();
+      stopTeacherTalkVideo();
     }
+  }
+
+  function stopTeacherTalkVideo() {
+    window.clearTimeout(teacherTalkTimer);
+    teacherTalkToken += 1;
+    stage.classList.remove('teacher-speaking');
+    teacherTalkVideo.pause();
+    teacherTalkVideo.currentTime = 0;
+  }
+
+  function syncTeacherEncourageVideo(step) {
+    if (!teacherEncourageVideo) return;
+    var shouldPlay = !!step && (step.text === '对，就是 liǎng。' || step.text === '这次对了。');
+    if (!shouldPlay) {
+      stopTeacherEncourageVideo();
+      return;
+    }
+    if (stage.classList.contains('teacher-encouraging')) return;
+    stage.classList.remove('teacher-idle-return');
+    stage.classList.add('teacher-encouraging');
+    try { teacherEncourageVideo.currentTime = 0; } catch (error) {}
+    var playPromise = teacherEncourageVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () { stage.classList.remove('teacher-encouraging'); });
+    }
+  }
+
+  function stopTeacherEncourageVideo() {
+    stage.classList.remove('teacher-encouraging');
+    stage.classList.remove('teacher-idle-return');
+    if (!teacherEncourageVideo) return;
+    teacherEncourageVideo.pause();
+    try { teacherEncourageVideo.currentTime = 0; } catch (error) {}
+  }
+
+  function finishTeacherEncourageVideo() {
+    stage.classList.remove('teacher-encouraging');
+    stage.classList.add('teacher-idle-return');
   }
 
   function nextBeat() {
@@ -2606,6 +2933,7 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     resetRestaurant();
     resetTheater();
     setClassmateState('idle');
+    setDeskmateState('idle');
     renderBeat(0, true);
     syncRestaurantStatus();
   }
@@ -2676,12 +3004,24 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   if (clearMemoryButton) clearMemoryButton.addEventListener('click', clearLessonMemory);
 
   window.addEventListener('lesson-language-change', applyDemoLanguage);
+  if (classmateEagerVideo) {
+    classmateEagerVideo.addEventListener('error', function () { stage.classList.remove('classmate-video-playing'); });
+  }
+  if (classmateEagerSitVideo) {
+    classmateEagerSitVideo.addEventListener('ended', function () {
+      if (stage.classList.contains('classmate-video-sitting')) showClassmateSat();
+    });
+    classmateEagerSitVideo.addEventListener('error', function () {
+      if (stage.classList.contains('classmate-video-sitting')) showClassmateSat();
+    });
+  }
   applyDemoLanguage();
   setClassmateState('idle');
+  setDeskmateState('idle');
   renderBeat(0, false);
   syncRestaurantStatus();
 
-  Promise.all(teacherImages.concat(classmateImages, restaurantImages, theaterImages, boardPropImages).map(function (image) {
+  Promise.all(teacherImages.concat(classmateImages, deskmateImages, restaurantImages, theaterImages, boardPropImages).map(function (image) {
     return image.decode().catch(function () {});
   })).then(function () {
     return new Promise(function (resolve) {
