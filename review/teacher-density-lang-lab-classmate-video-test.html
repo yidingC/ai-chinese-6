@@ -494,7 +494,7 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
   <img class="teacher-layer pose-two-cups" src="../assets/nancy/nancy-teacher-clean-two-cups.png?v=20261023" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-thumbs-up" src="../assets/nancy/nancy-teacher-clean-thumbs-up.png?v=20261023" loading="eager" decoding="async" alt="" aria-hidden="true">
   <img class="teacher-layer pose-clap" src="../assets/nancy/nancy-teacher-clean-clap.png?v=20261023" loading="eager" decoding="async" alt="" aria-hidden="true">
-  <video class="teacher-layer teacher-talk-video" id="teacherTalkVideo" src="../assets/nancy/nancy-teacher-talk-test.webm" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video class="teacher-layer teacher-talk-video" id="teacherTalkVideo" src="../assets/nancy/nancy-teacher-talk-test.webm" muted playsinline preload="auto" loop aria-hidden="true"></video>
   <video class="teacher-layer teacher-encourage-video" id="teacherEncourageVideo" src="../assets/nancy/nancy-teacher-encourage-01.webm?v=20261102" poster="../assets/nancy/nancy-teacher-idle-01.png?v=20261102c" muted playsinline preload="auto" aria-hidden="true"></video>
 
   <div class="classmate-layer" aria-hidden="true">
@@ -1446,12 +1446,14 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
   var immersive = params.get('frame') === '0';
   var initialLang = params.get('lang') === 'en' ? 'en' : 'zh';
   if (immersive) body.classList.add('immersive');
+  if (params.get('record')) body.classList.add('record-clean');
   if (params.get('deskmate') === '1') stage.dataset.deskmateMock = 'true';
 
   function fit() {
     var availW = window.innerWidth - (immersive ? 0 : 24);
     var availH = window.innerHeight - (immersive ? 0 : 78);
-    var k = Math.min(1, availW / 844, availH / 390);
+    var maxScale = params.get('record') ? 2 : 1;
+    var k = Math.min(maxScale, availW / 844, availH / 390);
     stageWrap.style.width = (844 * k) + 'px';
     stageWrap.style.height = (390 * k) + 'px';
     stage.style.transform = 'scale(' + k + ')';
@@ -1753,6 +1755,15 @@ body.classmate-edition .stage .board-wash{opacity:.22}
 .stage[data-scene="restaurant"] .classmate-foreground,
 .stage[data-scene="theater"] .classmate-foreground{opacity:0!important;visibility:hidden!important}
 
+body.record-clean .nav,
+body.record-clean .brand,
+body.record-clean .collapse,
+body.record-clean .voice-dock,
+body.record-clean .talk,
+body.record-clean .keybtn,
+body.record-clean .kbd-drawer,
+body.record-clean .dev{display:none!important}
+
 .classmate-tests{display:flex;align-items:center;gap:4px;margin-left:2px;padding-left:7px;border-left:1px solid rgba(255,255,255,.13)}
 </style>
 
@@ -1766,11 +1777,8 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   var subtitle = document.getElementById('subtitle');
   var teacherTalkVideo = document.getElementById('teacherTalkVideo');
   var teacherEncourageVideo = document.getElementById('teacherEncourageVideo');
-  var teacherTalkTimer = 0;
   var teacherTalkToken = 0;
-  if (teacherTalkVideo) {
-    teacherTalkVideo.addEventListener('ended', stopTeacherTalkVideo);
-  }
+  var teacherTalkRequested = false;
   if (teacherEncourageVideo) {
     teacherEncourageVideo.addEventListener('error', stopTeacherEncourageVideo);
     teacherEncourageVideo.addEventListener('ended', finishTeacherEncourageVideo);
@@ -1802,6 +1810,17 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   var theaterQuantityButton = document.getElementById('theaterQuantity');
   var theaterSilentButton = document.getElementById('theaterSilent');
   var clearMemoryButton = document.getElementById('clearMemory');
+  var recordingSegment = new URLSearchParams(location.search).get('record') || '';
+  var reviewRecordingMode = recordingSegment === 'review' || recordingSegment === 'newlesson' || recordingSegment === 'restaurant' || recordingSegment === 'wrap' || recordingSegment === 'theater';
+  var reviewRecordingStartBeat = recordingSegment === 'newlesson' || recordingSegment === 'restaurant' ? 19 : 0;
+  var reviewRecordingEndBeat = recordingSegment === 'newlesson' ? 55 : 18;
+  var reviewRecordingTimer = 0;
+  var reviewAdvancePendingForEncourage = false;
+  var reviewAudioContext = null;
+  var reviewAudioRecorder = null;
+  var reviewAudioChunks = [];
+  var restaurantRecordingPhase = '';
+  var wrapRecordingPhase = '';
   /* boardReveal 是 payoff 的 prompt / answer 第二层状态，供视觉样式消费。 */
   var DEMO_BEATS = [
     { pose:'book', board:'standby', mate:'idle', text:'我在听。你来了，就先看看这儿。' },
@@ -2081,11 +2100,11 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     "你：好。": "voice-tests/lesson05/classroom/055_user_okay.mp3",
     "小安：走！": "voice-tests/lesson05/classroom/056_xiaoan_lets_go.mp3",
     "Nancy：到了。先听她怎么问。": "voice-tests/lesson05/restaurant/057_nancy_we_are_here.mp3",
-    "服务员：您要什么？": "voice-tests/lesson05/restaurant/058_server_what_would_you_like_1.mp3",
-    "同学：我要一杯咖啡。": "voice-tests/lesson05/restaurant/059_classmate_one_coffee.mp3",
+    "服务员：您要什么？": "voice-tests/lesson05/restaurant/058_server_mandarin_what_would_you_like_1.mp3",
+    "同学：我要一杯咖啡。": "voice-tests/lesson05/restaurant/059_deskmate_one_coffee.mp3",
     "Nancy：我要一个面包。": "voice-tests/lesson05/restaurant/061_nancy_one_bread.mp3",
     "Nancy：到你了。先说要喝什么。": "voice-tests/lesson05/restaurant/062_nancy_your_turn_drink.mp3",
-    "服务员：好的。": "voice-tests/lesson05/restaurant/063_server_order_okay.mp3",
+    "服务员：好的。": "voice-tests/lesson05/restaurant/063_server_mandarin_okay.mp3",
     "Nancy：两杯可乐，一杯给我。刚才这句是你自己说出来的。": "voice-tests/lesson05/restaurant/064_nancy_two_colas_one_for_me.mp3",
     "Nancy：数字 2 放在‘杯’前，要说‘两’。两杯。": "voice-tests/lesson05/restaurant/065_nancy_measure_correction.mp3",
     "Nancy：再说一次。我要——": "voice-tests/lesson05/restaurant/066_nancy_try_again_prompt.mp3",
@@ -2125,7 +2144,7 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   var LESSON05_VOICE_BRANCH_OVERRIDES = {
     "classroom:46": "voice-tests/lesson05/classroom/046_user_two_cups.mp3",
     "classroom:52": "voice-tests/lesson05/classroom/052_user_order_two_colas_again.mp3",
-    "restaurant:4": "voice-tests/lesson05/restaurant/060_server_what_would_you_like_2.mp3",
+    "restaurant:4": "voice-tests/lesson05/restaurant/060_server_mandarin_what_would_you_like_2.mp3",
     "theater:10": "voice-tests/lesson05/theater/078_stallowner_hamburger_how_many.mp3",
     "theater:13": "voice-tests/lesson05/theater/081_nancy_hamburger_count_first.mp3",
     "theater:19": "voice-tests/lesson05/theater/087_user_hamburger_thanks.mp3",
@@ -2140,15 +2159,21 @@ body.classmate-edition .stage .board-wash{opacity:.22}
 
   var lesson05VoicePlayer = new Audio();
   lesson05VoicePlayer.preload = 'auto';
+  var LESSON05_TEACHER_VOICE_RATE = 1.08;
   var lesson05VoiceToken = 0;
   lesson05VoicePlayer.addEventListener('playing', function () {
     stage.dataset.voiceState = 'playing';
+    if (teacherTalkRequested) startTeacherTalkVideo();
+    else stopTeacherTalkVideo();
   });
   lesson05VoicePlayer.addEventListener('ended', function () {
     stage.dataset.voiceState = 'ended';
+    stopTeacherTalkVideo();
+    scheduleReviewRecordingAdvance();
   });
   lesson05VoicePlayer.addEventListener('error', function () {
     stage.dataset.voiceState = 'error';
+    stopTeacherTalkVideo();
   });
 
   function lesson05VoiceContextKey(text) {
@@ -2187,10 +2212,52 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     return (contextKey && LESSON05_VOICE_BRANCH_OVERRIDES[contextKey]) || LESSON05_VOICE_BY_TEXT[source] || '';
   }
 
+  function isTeacherSubtitleText(text) {
+    var source = String(text || '');
+    return !/^(Classmate|Deskmate|Server|Stall owner|Xiao An|You|Nancy|小安|女同桌|服务员|摊主|同学|你)(：|:)\s*/.test(source);
+  }
+
+  function shouldAnimateNancyForSubtitle(text) {
+    var source = String(text || '');
+    if (stage.dataset.scene !== 'classroom' || stage.dataset.pose !== 'book') return false;
+    return /^Nancy(：|:)\s*/.test(source) || isTeacherSubtitleText(source);
+  }
+
+  function lesson05VoiceRate(text) {
+    var source = String(text || '');
+    if (recordingSegment === 'review' && beat <= 1 && isTeacherSubtitleText(source)) return 1.14;
+    if (stage.dataset.scene === 'theater') return 1.25;
+    if (stage.dataset.scene === 'restaurant' && (
+      /^Nancy(：|:)\s*/.test(source) ||
+      source === '先说数量，再说饮料。' ||
+      source === '跟我说：两杯可乐。'
+    )) return 1.12;
+    return isTeacherSubtitleText(source) ? LESSON05_TEACHER_VOICE_RATE : 1;
+  }
+
+  function afterCurrentSubtitleVoice(callback, delay) {
+    var token = lesson05VoiceToken;
+    var wait = typeof delay === 'number' ? delay : 140;
+    function finish() {
+      lesson05VoicePlayer.removeEventListener('ended', finish);
+      if (token !== lesson05VoiceToken) return;
+      window.setTimeout(function () {
+        if (token === lesson05VoiceToken) callback();
+      }, wait);
+    }
+    if (stage.dataset.voiceState === 'missing' || stage.dataset.voiceState === 'error' || stage.dataset.voiceState === 'blocked') {
+      window.setTimeout(callback, wait);
+      return;
+    }
+    lesson05VoicePlayer.addEventListener('ended', finish);
+  }
+
   function playSubtitleVoice(text) {
     var source = lesson05VoiceSource(text);
     var token = ++lesson05VoiceToken;
+    teacherTalkRequested = shouldAnimateNancyForSubtitle(text);
     lesson05VoicePlayer.pause();
+    stopTeacherTalkVideo();
     try { lesson05VoicePlayer.currentTime = 0; } catch (error) {}
     if (!source) {
       stage.dataset.voiceSource = '';
@@ -2200,6 +2267,9 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     stage.dataset.voiceSource = source;
     stage.dataset.voiceState = 'loading';
     lesson05VoicePlayer.src = source;
+    var voiceRate = lesson05VoiceRate(text);
+    lesson05VoicePlayer.playbackRate = voiceRate;
+    lesson05VoicePlayer.defaultPlaybackRate = voiceRate;
     try { lesson05VoicePlayer.load(); } catch (error) {}
     var playPromise = lesson05VoicePlayer.play();
     if (playPromise && typeof playPromise.catch === 'function') {
@@ -2744,7 +2814,11 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     clearRestaurantErrorClass();
     restaurantSilenceHint = 0;
     setRestaurantState('04');
-    fadeSubtitle('服务员：好的。');
+    fadeSubtitle('你：我要两杯可乐。');
+    afterCurrentSubtitleVoice(function () {
+      if (recordingSegment === 'restaurant') restaurantRecordingPhase = 'success-server';
+      fadeSubtitle('服务员：好的。');
+    });
     persistLessonMemory();
   }
 
@@ -2753,7 +2827,11 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     restaurantSilenceHint = 0;
     restaurantWrongSeen = true;
     stage.classList.add('restaurant-error');
-    fadeSubtitle('Nancy：数字 2 放在‘杯’前，要说‘两’。两杯。');
+    fadeSubtitle('你：二杯。');
+    afterCurrentSubtitleVoice(function () {
+      if (recordingSegment === 'restaurant') restaurantRecordingPhase = 'wrong-feedback';
+      fadeSubtitle('Nancy：数字 2 放在‘杯’前，要说‘两’。两杯。');
+    });
     syncRestaurantStatus();
   }
 
@@ -2761,7 +2839,11 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     if (stage.dataset.scene !== 'restaurant' || restaurantState !== '03') return;
     clearRestaurantErrorClass();
     restaurantSilenceHint = Math.min(2, restaurantSilenceHint + 1);
-    fadeSubtitle(restaurantSilenceHint === 1 ? '先说数量，再说饮料。' : '跟我说：两杯可乐。');
+    var silencePrompt = restaurantSilenceHint === 1 ? '先说数量，再说饮料。' : '跟我说：两杯可乐。';
+    stage.dataset.voiceState = 'waiting';
+    window.setTimeout(function () {
+      if (stage.dataset.scene === 'restaurant' && restaurantState === '03') fadeSubtitle(silencePrompt);
+    }, recordingSegment === 'restaurant' ? 250 : 650);
     syncRestaurantStatus();
   }
 
@@ -2841,30 +2923,30 @@ body.classmate-edition .stage .board-wash{opacity:.22}
 
   function syncTeacherTalkVideo(step) {
     if (!teacherTalkVideo) return;
-    window.clearTimeout(teacherTalkTimer);
-    var token = ++teacherTalkToken;
     var text = step && step.text ? String(step.text) : '';
-    var otherSpeaker = /^(Classmate|Deskmate|Server|Stall owner|Xiao An|You|Nancy|小安|女同桌|服务员|摊主|同学|你)(：|:)\s*/.test(text);
-    var speaking = !!step && step.pose === 'book' && !otherSpeaker;
-    if (speaking) {
-      stage.classList.add('teacher-speaking');
-      teacherTalkVideo.currentTime = 0;
-      teacherTalkVideo.play().catch(function () {});
-      teacherTalkTimer = window.setTimeout(function () {
-        if (token !== teacherTalkToken) return;
-        stopTeacherTalkVideo();
-      }, 5000);
-    } else {
-      stopTeacherTalkVideo();
+    teacherTalkRequested = !!step && shouldAnimateNancyForSubtitle(text);
+    if (teacherTalkRequested && !lesson05VoicePlayer.paused && stage.dataset.voiceState === 'playing') startTeacherTalkVideo();
+    else if (!teacherTalkRequested) stopTeacherTalkVideo();
+  }
+
+  function startTeacherTalkVideo() {
+    if (!teacherTalkVideo || !teacherTalkRequested) return;
+    if (stage.classList.contains('teacher-speaking') && !teacherTalkVideo.paused) return;
+    teacherTalkToken += 1;
+    stage.classList.add('teacher-speaking');
+    try { teacherTalkVideo.currentTime = 0; } catch (error) {}
+    var playPromise = teacherTalkVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () { stage.classList.remove('teacher-speaking'); });
     }
   }
 
   function stopTeacherTalkVideo() {
-    window.clearTimeout(teacherTalkTimer);
     teacherTalkToken += 1;
     stage.classList.remove('teacher-speaking');
+    if (!teacherTalkVideo) return;
     teacherTalkVideo.pause();
-    teacherTalkVideo.currentTime = 0;
+    try { teacherTalkVideo.currentTime = 0; } catch (error) {}
   }
 
   function syncTeacherEncourageVideo(step) {
@@ -2895,6 +2977,10 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   function finishTeacherEncourageVideo() {
     stage.classList.remove('teacher-encouraging');
     stage.classList.add('teacher-idle-return');
+    if (reviewAdvancePendingForEncourage) {
+      reviewAdvancePendingForEncourage = false;
+      scheduleReviewRecordingAdvance();
+    }
   }
 
   function nextBeat() {
@@ -2923,6 +3009,237 @@ body.classmate-edition .stage .board-wash{opacity:.22}
       return;
     }
     renderBeat(beat + 1, true);
+  }
+
+  function reviewRecordingGap(currentBeat) {
+    if (recordingSegment === 'newlesson') {
+      if ([26, 30, 32, 36, 40, 42, 48, 50].indexOf(currentBeat) !== -1) return 650;
+      if ([27, 33, 46, 52, 54].indexOf(currentBeat) !== -1) return 190;
+      if ([25, 47, 51, 53].indexOf(currentBeat) !== -1) return 480;
+      return 300;
+    }
+    if (currentBeat === 3 || currentBeat === 4) return 180;
+    if (currentBeat === 5) return 240;
+    if (currentBeat === 15) return 420;
+    if (currentBeat === 17) return 360;
+    return 300;
+  }
+
+  function finishReviewRecording() {
+    window.clearTimeout(reviewRecordingTimer);
+    function markComplete() {
+      document.documentElement.dataset.recordingComplete = 'true';
+    window.dispatchEvent(new CustomEvent('lesson-recording-complete', { detail: { segment: recordingSegment } }));
+    }
+    if (reviewAudioRecorder && reviewAudioRecorder.state !== 'inactive') {
+      reviewAudioRecorder.addEventListener('stop', markComplete, { once: true });
+      reviewAudioRecorder.stop();
+    } else {
+      markComplete();
+    }
+  }
+
+  function prepareRestaurantRecording() {
+    cancelRestaurantExit();
+    postClassInvite = false;
+    stage.removeAttribute('data-post-class-invite');
+    stage.dataset.scene = 'restaurant';
+    wrapStep = -1;
+    restaurantSilenceHint = 0;
+    restaurantWrongSeen = false;
+    restaurantLine = 0;
+    restaurantState = '01';
+    stage.dataset.restaurantState = '01';
+    clearRestaurantErrorClass();
+    setSubtitleContent(RESTAURANT_LINES[0].text);
+    restaurantRecordingPhase = 'intro';
+    syncRestaurantStatus();
+  }
+
+  function prepareWrapRecording() {
+    cancelRestaurantExit();
+    resetTheater();
+    stage.dataset.scene = 'classroom';
+    setRestaurantState(null);
+    clearRestaurantErrorClass();
+    setBoardState('wrap');
+    setPose('book');
+    setClassmateState('idle');
+    setDeskmateState('idle');
+    wrapStep = 0;
+    postClassInvite = false;
+    stage.removeAttribute('data-post-class-invite');
+    setSubtitleContent(WRAP_LINES[0]);
+    wrapRecordingPhase = 'summary';
+    syncRestaurantStatus();
+  }
+
+  function prepareTheaterRecording() {
+    postClassInvite = false;
+    stage.removeAttribute('data-post-class-invite');
+    cancelRestaurantExit();
+    clearRestaurantErrorClass();
+    restaurantLine = -1;
+    wrapStep = -1;
+    theaterChoice = null;
+    theaterSilenceHint = 0;
+    theaterHandoffStep = 0;
+    theaterStage = 'follow';
+    stage.dataset.scene = 'theater';
+    stage.dataset.theaterStage = 'follow';
+    setRestaurantState(null);
+    setLessonActive(false);
+    setSubtitleContent('Nancy：这边。');
+    syncRestaurantStatus();
+  }
+
+  function scheduleRestaurantRecordingAdvance() {
+    window.clearTimeout(reviewRecordingTimer);
+    if (restaurantRecordingPhase === 'intro') {
+      if (restaurantLine < RESTAURANT_LINES.length - 1) {
+        reviewRecordingTimer = window.setTimeout(function () { setRestaurantLine(restaurantLine + 1); }, 320);
+      } else {
+        restaurantRecordingPhase = 'silence-wait';
+        reviewRecordingTimer = window.setTimeout(function () {
+          restaurantRecordingPhase = 'silence-prompt';
+          chooseRestaurantSilent();
+        }, 1050);
+      }
+      return;
+    }
+    if (restaurantRecordingPhase === 'silence-prompt') {
+      restaurantRecordingPhase = 'wrong-user';
+      reviewRecordingTimer = window.setTimeout(chooseRestaurantWrong, 420);
+      return;
+    }
+    if (restaurantRecordingPhase === 'wrong-user' || restaurantRecordingPhase === 'success-user') return;
+    if (restaurantRecordingPhase === 'wrong-feedback') {
+      restaurantRecordingPhase = 'retry-prompt';
+      reviewRecordingTimer = window.setTimeout(advanceRestaurant, 360);
+      return;
+    }
+    if (restaurantRecordingPhase === 'retry-prompt') {
+      restaurantRecordingPhase = 'success-user';
+      reviewRecordingTimer = window.setTimeout(chooseRestaurantSuccess, 420);
+      return;
+    }
+    if (restaurantRecordingPhase === 'success-server') {
+      restaurantRecordingPhase = 'final-feedback';
+      reviewRecordingTimer = window.setTimeout(advanceRestaurant, 380);
+      return;
+    }
+    if (restaurantRecordingPhase === 'final-feedback') {
+      reviewRecordingTimer = window.setTimeout(finishReviewRecording, 1600);
+    }
+  }
+
+  function scheduleWrapRecordingAdvance() {
+    window.clearTimeout(reviewRecordingTimer);
+    if (wrapRecordingPhase === 'summary') {
+      if (wrapStep < WRAP_LINES.length - 1) {
+        var currentText = WRAP_LINES[wrapStep] || '';
+        var gap = /^(你|You)(：|:)/.test(currentText) ? 260 : 380;
+        reviewRecordingTimer = window.setTimeout(function () {
+          wrapStep += 1;
+          fadeSubtitle(WRAP_LINES[wrapStep]);
+          syncRestaurantStatus();
+        }, gap);
+      } else {
+        wrapRecordingPhase = 'invite';
+        reviewRecordingTimer = window.setTimeout(enterPostClassStandby, 520);
+      }
+      return;
+    }
+    if (wrapRecordingPhase === 'invite') {
+      reviewRecordingTimer = window.setTimeout(finishReviewRecording, 1700);
+    }
+  }
+
+  function scheduleTheaterRecordingAdvance() {
+    window.clearTimeout(reviewRecordingTimer);
+    if (theaterStage === 'caught') {
+      reviewRecordingTimer = window.setTimeout(finishReviewRecording, 1700);
+      return;
+    }
+    if (theaterStage === 'options') {
+      reviewRecordingTimer = window.setTimeout(function () { chooseTheaterItem('baozi'); }, 520);
+      return;
+    }
+    if (theaterStage === 'quantity') {
+      reviewRecordingTimer = window.setTimeout(commitTheaterQuantity, 520);
+      return;
+    }
+    reviewRecordingTimer = window.setTimeout(advanceTheater, 340);
+  }
+
+  function startReviewAudioCapture() {
+    if (!reviewRecordingMode || reviewAudioRecorder || !window.AudioContext || !window.MediaRecorder) return;
+    reviewAudioContext = new AudioContext();
+    var sourceNode = reviewAudioContext.createMediaElementSource(lesson05VoicePlayer);
+    var captureNode = reviewAudioContext.createMediaStreamDestination();
+    sourceNode.connect(captureNode);
+    sourceNode.connect(reviewAudioContext.destination);
+    reviewAudioRecorder = new MediaRecorder(captureNode.stream, { mimeType: 'audio/webm;codecs=opus' });
+    reviewAudioRecorder.addEventListener('dataavailable', function (event) {
+      if (event.data && event.data.size) reviewAudioChunks.push(event.data);
+    });
+    reviewAudioRecorder.addEventListener('stop', function () {
+      window.__reviewAudioBlob = new Blob(reviewAudioChunks, { type: 'audio/webm' });
+    });
+    reviewAudioRecorder.start(250);
+    reviewAudioContext.resume().catch(function () {});
+  }
+
+  function scheduleReviewRecordingAdvance() {
+    if (!reviewRecordingMode) return;
+    window.clearTimeout(reviewRecordingTimer);
+    if (recordingSegment === 'restaurant') {
+      scheduleRestaurantRecordingAdvance();
+      return;
+    }
+    if (recordingSegment === 'wrap') {
+      scheduleWrapRecordingAdvance();
+      return;
+    }
+    if (recordingSegment === 'theater') {
+      scheduleTheaterRecordingAdvance();
+      return;
+    }
+    if (stage.classList.contains('teacher-encouraging')) {
+      reviewAdvancePendingForEncourage = true;
+      return;
+    }
+    if (beat >= reviewRecordingEndBeat) {
+      reviewRecordingTimer = window.setTimeout(finishReviewRecording, 1400);
+      return;
+    }
+    reviewRecordingTimer = window.setTimeout(function () {
+      renderBeat(beat + 1, true);
+    }, reviewRecordingGap(beat));
+  }
+
+  function waitForRecordingVideo(video) {
+    if (!video || video.readyState >= 2) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var done = function () {
+        video.removeEventListener('loadeddata', done);
+        video.removeEventListener('error', done);
+        resolve();
+      };
+      video.addEventListener('loadeddata', done, { once: true });
+      video.addEventListener('error', done, { once: true });
+    });
+  }
+
+  function waitForRecordingAssets() {
+    var fontReady = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+    return Promise.all([
+      fontReady,
+      waitForRecordingVideo(teacherTalkVideo),
+      waitForRecordingVideo(teacherEncourageVideo),
+      waitForRecordingVideo(classmateEagerVideo),
+      waitForRecordingVideo(classmateEagerSitVideo)
+    ]);
   }
 
   function resetBeat() {
@@ -3018,7 +3335,10 @@ body.classmate-edition .stage .board-wash{opacity:.22}
   applyDemoLanguage();
   setClassmateState('idle');
   setDeskmateState('idle');
-  renderBeat(0, false);
+    renderBeat(reviewRecordingMode ? reviewRecordingStartBeat : 0, false);
+    if (recordingSegment === 'restaurant') prepareRestaurantRecording();
+    if (recordingSegment === 'wrap') prepareWrapRecording();
+    if (recordingSegment === 'theater') prepareTheaterRecording();
   syncRestaurantStatus();
 
   Promise.all(teacherImages.concat(classmateImages, deskmateImages, restaurantImages, theaterImages, boardPropImages).map(function (image) {
@@ -3038,6 +3358,18 @@ body.classmate-edition .stage .board-wash{opacity:.22}
     nextButton.disabled = false;
     resetButton.disabled = false;
     syncRestaurantStatus();
+    if (reviewRecordingMode) {
+      document.documentElement.dataset.recording = recordingSegment;
+      startReviewAudioCapture();
+      waitForRecordingAssets().then(function () {
+        window.setTimeout(function () {
+          if (recordingSegment === 'restaurant') setRestaurantLine(0);
+          else if (recordingSegment === 'wrap') fadeSubtitle(WRAP_LINES[0]);
+          else if (recordingSegment === 'theater') setTheaterStage('follow', 'Nancy：这边。');
+          else renderBeat(reviewRecordingStartBeat, true);
+        }, 2000);
+      });
+    }
   });
 })();
 </script>
