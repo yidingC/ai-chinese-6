@@ -477,7 +477,7 @@ body.lang-en .subtitle{font-size:16.5px;line-height:1.3;letter-spacing:-.003em}
 </style>
 <style>
 .preview-stage { padding: 12px; overflow: auto; justify-content: safe center; }
-.board-memory-postcard, .board-theater-ticket { display: none !important; }
+.board-memory-postcard { display: none !important; }
 #dev { position: static; transform: none; max-width: 100%; border-radius: 8px; }
 .dev > [role="group"] { flex-wrap: wrap; justify-content: center; min-width: 0; }
 .dev button { min-height: 36px; padding: 0 8px; font-size: 12px; }
@@ -2302,7 +2302,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
 
   function lesson05VoiceRate(text) {
     var source = String(text || '');
-    if (REVIEW_TEST_ACTIVE && beat <= REVIEW_TEST_END_BEAT) {
+    if (REVIEW_TEST_ACTIVE && stage.dataset.scene === 'classroom' && wrapStep < 0 && !postClassInvite && beat <= REVIEW_TEST_END_BEAT) {
       if (/^(你|You)(：|:)\s*/.test(source)) return 0.92;
       if (/^(小安|Xiao An|Classmate)(：|:)\s*/.test(source)) return 1;
       if (/^(Nancy)(：|:)\s*/.test(source) || isTeacherSubtitleText(source)) return LESSON05_TEACHER_VOICE_RATE;
@@ -2590,7 +2590,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
     var localized = localizedSubtitle(lastSubtitleSource);
     var content = localized.text;
     var match = content.match(/^(Classmate|Deskmate|Server|Stall owner|Xiao An|You|Nancy|小安|女同桌|服务员|摊主|同学|你)(：|:)\s*/);
-    var reviewIdGloss = REVIEW_TEST_ACTIVE && stage.dataset.scene === 'classroom' && beat >= 0 && beat <= REVIEW_TEST_END_BEAT
+    var reviewIdGloss = REVIEW_TEST_ACTIVE && stage.dataset.scene === 'classroom' && wrapStep < 0 && !postClassInvite && beat >= 0 && beat <= REVIEW_TEST_END_BEAT
       ? (REVIEW_ID_SUBTITLES[beat] || '')
       : '';
     subtitle.textContent = '';
@@ -2733,8 +2733,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
     stage.dataset.reviewWaitingUser = 'false';
     stage.dataset.reviewPhase = 'complete';
     stage.dataset.reviewElapsedMs = String(Math.round(performance.now() - reviewTestStartedAt));
-    nextButton.textContent = '复习完成';
-    nextButton.disabled = true;
+    syncRestaurantStatus();
   }
 
   function runReviewTestBeat(index) {
@@ -2856,11 +2855,11 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
       theaterQuantityButton.textContent = theaterChoiceData && theaterChoiceData.countReply ? theaterChoiceData.countReply : '\u8bf4\uff1a\u4e00\u4e2a';
     }
     if (theaterSilentButton) theaterSilentButton.disabled = !posesReady || !theaterLocked;
-    if (posesReady && REVIEW_TEST_ACTIVE && !inTheater && !inRestaurant && wrapStep < 0 && !postClassInvite) {
-      nextButton.disabled = reviewTestComplete || (reviewTestStarted && !reviewWaitingForUser);
-      nextButton.textContent = reviewTestComplete ? '复习完成' : (reviewWaitingForUser ? '轮到你说' : (reviewTestStarted ? '复习播放中' : '开始复习'));
+    if (posesReady && REVIEW_TEST_ACTIVE && !inTheater && !inRestaurant && wrapStep < 0 && !postClassInvite && beat <= REVIEW_TEST_END_BEAT) {
+      nextButton.disabled = !reviewTestComplete && reviewTestStarted && !reviewWaitingForUser;
+      nextButton.textContent = reviewTestComplete ? '继续上课' : (reviewWaitingForUser ? '轮到你说' : (reviewTestStarted ? '复习播放中' : '开始复习'));
     } else if (posesReady) {
-      nextButton.textContent = '下一句';
+      nextButton.textContent = postClassInvite ? '进入生活剧场' : '下一句';
       nextButton.disabled = (waiting && !restaurantError) || restaurantLeaving || theaterLocked || theaterEnded;
     }
     stage.dataset.beatHold = waiting || restaurantLeaving || wrapEnded || theaterLocked || theaterEnded ? 'true' : 'false';
@@ -3189,6 +3188,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
     postClassInvite = true;
     stage.dataset.postClassInvite = 'true';
     fadeSubtitle(POST_CLASS_INVITE_TEXT);
+    syncRestaurantStatus();
   }
 
   function advanceWrap() {
@@ -3293,7 +3293,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
 
   function nextBeat() {
     if (!posesReady || restaurantLeaving) return;
-    if (REVIEW_TEST_ACTIVE && stage.dataset.scene === 'classroom' && wrapStep < 0 && !postClassInvite) {
+    if (REVIEW_TEST_ACTIVE && !reviewTestComplete && stage.dataset.scene === 'classroom' && wrapStep < 0 && !postClassInvite) {
       if (reviewWaitingForUser && !reviewTestComplete) {
         reviewWaitingForUser = false;
         stage.dataset.reviewWaitingUser = 'false';
@@ -3307,10 +3307,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
       return;
     }
     if (postClassInvite) {
-      postClassInvite = false;
-      stage.removeAttribute('data-post-class-invite');
-      renderBeat(0, true);
-      syncRestaurantStatus();
+      enterTheater();
       return;
     }
     if (stage.dataset.scene === 'theater') {
@@ -3330,6 +3327,7 @@ body.lang-en .review-bilingual-test .subtitle-id-gloss{font-size:11px;line-heigh
       return;
     }
     renderBeat(beat + 1, true);
+    syncRestaurantStatus();
   }
 
   function reviewRecordingGap(currentBeat) {
